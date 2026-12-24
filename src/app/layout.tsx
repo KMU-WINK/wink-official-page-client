@@ -1,14 +1,9 @@
 import { ReactNode } from 'react';
 
 import { Roboto } from 'next/font/google';
-import { cookies } from 'next/headers';
 
 import './globals.css';
 import Providers from './providers';
-
-import { serverCurrentUserQueryOptions } from '@/features/user/server';
-import { createQueryClient } from '@/shared/lib/query-client';
-import { dehydrate } from '@tanstack/react-query';
 
 const roboto = Roboto({
   subsets: ['latin'],
@@ -20,16 +15,7 @@ interface RootLayoutProps {
   children: ReactNode;
 }
 
-export default async function RootLayout({ children }: RootLayoutProps) {
-  const queryClient = createQueryClient();
-  const cookieStore = await cookies();
-  const canPrefetchCurrentUser =
-    cookieStore.has('WINK_ACCESS_TOKEN') || !cookieStore.has('WINK_REFRESH_TOKEN');
-
-  if (canPrefetchCurrentUser) {
-    await queryClient.prefetchQuery(serverCurrentUserQueryOptions());
-  }
-
+export default function RootLayout({ children }: RootLayoutProps) {
   return (
     <html lang="ko">
       <head>
@@ -58,7 +44,7 @@ export default async function RootLayout({ children }: RootLayoutProps) {
         />
       </head>
       <body className={roboto.variable}>
-        <Providers dehydratedState={dehydrate(queryClient)}>{children}</Providers>
+        <Providers>{children}</Providers>
       </body>
     </html>
   );

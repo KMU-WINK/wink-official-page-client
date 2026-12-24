@@ -1,14 +1,15 @@
 'use client';
 
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 
 import logo from '@/public/logo.png';
 
 import { getMenuItems } from './config/header-item';
+import LoginNavItem from './ui/login-nav-item';
 import MobileMenu from './ui/mobile-menu';
 import ChangeMyInfoModal from './ui/modal/change-my-info';
 import ChangeMyPasswordModal from './ui/modal/change-my-password';
@@ -32,8 +33,6 @@ import { toast } from 'sonner';
 
 export default function Header() {
   const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
 
   const { user, isInit } = useUserStore();
   const logout = useLogoutMutation();
@@ -43,7 +42,6 @@ export default function Header() {
   const [changeMyInfoModalOpen, setChangeMyInfoModalOpen] = useState(false);
 
   const menuItems = getMenuItems(user);
-  const currentPath = `${pathname}${searchParams.size > 0 ? `?${searchParams.toString()}` : ''}`;
 
   return (
     <>
@@ -114,9 +112,9 @@ export default function Header() {
               </DropdownMenuContent>
             </DropdownMenu>
           ) : (
-            <NavItem
-              item={{ title: 'Login', href: `/auth/login?next=${encodeURIComponent(currentPath)}` }}
-            />
+            <Suspense fallback={<NavItem item={{ title: 'Login', href: '/auth/login' }} />}>
+              <LoginNavItem />
+            </Suspense>
           )}
         </nav>
 
